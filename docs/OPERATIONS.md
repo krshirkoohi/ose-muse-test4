@@ -1,0 +1,41 @@
+# Operations
+
+## Conflicts
+
+Click the **Semantic Engine** status bar item (or run **Semantic Engine: Show sync status**) to review conflicts and resolve each one directly (**Keep this device**, **Use cloud copy**, or **Restore cloud copy** / **Delete from cloud** for local-delete conflicts). You can also open either the original note or its copy under **Semantic Engine Conflicts** and run the resolve commands from the Command Palette. Every resolution keeps a safety copy before replacing or deleting. Conflict copies are never uploaded.
+
+## Lag and recovery
+
+Use the plugin's status command or MCP `sync_status`. Pending notes and errors mean search is incomplete. Check YAML syntax, note sizes, permissions and Cloudflare bindings. Fixed revisions are retried; failed notes also retry on the schedule. `get_note` reads the current source. Empty search results do not establish absence.
+
+## Token rotation
+
+Use the existing generated config for your backend (for R2, substitute `wrangler.r2.deploy.json` below). Rotate the GitHub token only when using GitHub.
+
+```bash
+npx wrangler secret put SYNC_TOKEN --config wrangler.deploy.json
+npx wrangler secret put OWNER_PASSWORD --config wrangler.deploy.json
+npx wrangler secret put GITHUB_TOKEN --config wrangler.deploy.json
+```
+
+Use independent random secrets for the first two. Update devices and the private credentials file so a later installer run does not restore old values. Owner-password rotation does not revoke OAuth grants.
+
+Disconnect through the MCP client to request revocation where supported. To revoke every connection, replace the deployment's dedicated OAuth KV namespace and redeploy; all clients must reconnect. Remove the old namespace only after confirming it is unused.
+
+## Backups and rebuilds
+
+Keep a separate backup of the private source vault (R2 bucket or GitHub repository) against account loss. For R2 deployments, run:
+
+```bash
+npm run backup
+# Include full historical revision chains as well as active heads:
+npm run backup -- --all-history
+```
+
+For legacy manifest deployments, this downloads `vault/manifest.json` and revision objects into a private `~/Backups/<bucket>-YYYY-MM-DD/` folder, verifies every revision's SHA-256 digest and exports all active notes as plain Markdown under `notes/`. Durable Object deployments also create daily checksummed R2 backup snapshots automatically; keep an independent bucket or account-level backup as well, because snapshots in the same bucket do not protect against bucket or account loss.
+
+To rebuild the mirror, provision fresh D1 and Vectorize resources together, apply the schema and change both bindings. Keep the same source vault. The next refresh imports it. Check the replacement before deleting old stores, and do not share stores between two active coordinators.
+
+## Pause and remove
+
+Disable sync on every device before removing the plugin. Local notes remain. Stop cloud processing by disabling/removing the Worker or its schedule. D1, KV and Vectorize can outlive a Worker; remove them separately only after exporting what you need. Revoke the GitHub token if used. Note history remains in the source vault until removed there.

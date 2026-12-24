@@ -1,0 +1,47 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ose-muse-test4",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "observability": { "enabled": false },
+  "ai": { "binding": "AI" },
+  "vectorize": [
+    { "binding": "VECTORIZE", "index_name": "ose-muse-test4" }
+  ],
+  "r2_buckets": [
+    { "binding": "VAULT_R2", "bucket_name": "ose-muse-test4-vault","preview_bucket_name": "ose-muse-test4-vault" }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ose-muse-test4",
+      "migrations_dir": "migrations","database_id": "908f655b-71bb-4deb-ab93-48103ee12932"
+    }
+  ],
+  "kv_namespaces": [
+    { "binding": "OAUTH_KV","id": "475e8aa06b8546259ad7e52005c266b5" }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "MIRROR", "class_name": "MirrorCoordinator" },
+      { "name": "VAULT", "class_name": "VaultCoordinator" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["MirrorCoordinator"] },
+    { "tag": "v2", "new_sqlite_classes": ["VaultCoordinator"] }
+  ],
+  "triggers": {
+    "crons": ["*/15 * * * *"]
+  },
+  "vars": {
+    "STORAGE_BACKEND": "r2",
+    "VAULT_ENGINE": "do",
+    "VAULT_NAME": "My Vault",
+    "EXCLUDED_PREFIXES": "PrivateTemplates",
+    "ENABLE_CHATGPT_WRITES": "false",
+    "UPDATE_CHANNEL": "stable"
+  }
+}

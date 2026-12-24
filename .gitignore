@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+.env
+.env.local
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+.dev.vars*
+!.dev.vars.example
+wrangler.deploy.json
+.wrangler/
+coverage/
+artifacts/
+*.log
+*.credentials.json
+
+wrangler.r2.deploy.json
